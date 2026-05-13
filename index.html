@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>霓虹打磚塊 | Neon Breakout</title>
+    <meta name="description" content="深色霓虹主題打磚塊遊戲，融合毛玻璃效果與動態背景的高端沉浸式體驗">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 動態粒子背景層 -->
+    <canvas id="bgCanvas" class="bg-canvas"></canvas>
+
+    <!-- 透視網格層 -->
+    <div class="grid-overlay"></div>
+
+    <!-- 漸層光暈裝飾 -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <!-- 遊戲主容器 -->
+    <div class="game-wrapper" id="gameWrapper">
+        <div class="game-container" id="gameContainer">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- UI 層 -->
+    <div class="ui-layer" id="uiLayer">
+        <!-- 主選單 -->
+        <div class="glass-panel" id="mainMenu">
+            <div class="logo-container">
+                <h1 class="game-logo" id="gameLogo">NEON<br>BREAKOUT</h1>
+                <div class="logo-subtitle">霓虹打磚塊</div>
+            </div>
+            <div class="menu-buttons">
+                <button class="neon-btn primary" id="startBtn">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">開始遊戲</span>
+                </button>
+                <div class="controls-hint">
+                    <div class="hint-item">🖱️ 滑鼠 / ⌨️ 方向鍵 控制擋板</div>
+                    <div class="hint-item">ESC 暫停遊戲</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HUD 遊戲狀態列 -->
+        <div class="hud hidden" id="hud">
+            <div class="hud-item hud-score">
+                <span class="hud-label">分數</span>
+                <span class="hud-value" id="scoreVal">0</span>
+            </div>
+            <div class="hud-item hud-level">
+                <span class="hud-label">關卡</span>
+                <span class="hud-value" id="levelVal">1</span>
+            </div>
+            <div class="hud-item hud-combo" id="comboDisplay">
+                <span class="hud-label">連擊</span>
+                <span class="hud-value" id="comboVal">0</span>
+            </div>
+            <div class="hud-item hud-lives">
+                <span class="hud-label">生命</span>
+                <span class="hud-value" id="livesVal">
+                    <span class="life-heart">♥</span>
+                    <span class="life-heart">♥</span>
+                    <span class="life-heart">♥</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- 關卡轉場提示 -->
+        <div class="glass-panel level-announce hidden" id="levelAnnounce">
+            <h2 class="neon-text-dynamic" id="levelTitle">LEVEL 1</h2>
+            <div class="level-subtitle" id="levelSubtitle">準備就緒</div>
+        </div>
+
+        <!-- 暫停選單 -->
+        <div class="glass-panel hidden" id="pauseMenu">
+            <h2 class="panel-title pause-title">⏸ 暫停</h2>
+            <button class="neon-btn cyan" id="resumeBtn">
+                <span class="btn-icon">▶</span>
+                <span class="btn-text">繼續遊戲</span>
+            </button>
+            <button class="neon-btn outline" id="quitBtn">
+                <span class="btn-icon">✕</span>
+                <span class="btn-text">返回主選單</span>
+            </button>
+        </div>
+
+        <!-- 遊戲結束 -->
+        <div class="glass-panel hidden" id="gameOverMenu">
+            <h2 class="panel-title gameover-title">GAME OVER</h2>
+            <div class="final-stats">
+                <div class="stat-row">
+                    <span class="stat-label">最終分數</span>
+                    <span class="stat-value" id="finalScoreVal">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">最高連擊</span>
+                    <span class="stat-value" id="finalComboVal">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">到達關卡</span>
+                    <span class="stat-value" id="finalLevelVal">1</span>
+                </div>
+            </div>
+            <button class="neon-btn magenta" id="restartBtn">
+                <span class="btn-icon">↻</span>
+                <span class="btn-text">再試一次</span>
+            </button>
+        </div>
+
+        <!-- 勝利畫面 -->
+        <div class="glass-panel hidden" id="victoryMenu">
+            <h2 class="panel-title victory-title">🏆 通關！</h2>
+            <div class="final-stats">
+                <div class="stat-row">
+                    <span class="stat-label">最終分數</span>
+                    <span class="stat-value" id="victoryScoreVal">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">最高連擊</span>
+                    <span class="stat-value" id="victoryComboVal">0</span>
+                </div>
+            </div>
+            <button class="neon-btn green" id="playAgainBtn">
+                <span class="btn-icon">▶</span>
+                <span class="btn-text">再玩一次</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 浮動連擊提示 -->
+    <div id="comboPopup" class="combo-popup hidden"></div>
+
+    <script src="audio.js"></script>
+    <script src="particles.js"></script>
+    <script src="background.js"></script>
+    <script src="powerups.js"></script>
+    <script src="levels.js"></script>
+    <script src="ui.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+Clicking...Pressing key...Stopping...
+
+Stop Agent
